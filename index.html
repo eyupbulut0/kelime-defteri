@@ -364,10 +364,10 @@
   .f7-alert { text-align: center; font-weight: 800; color: #fff; background: linear-gradient(90deg, #d97706, #f59e0b); border-radius: 10px; padding: 9px 12px; animation: f7alert 1.2s ease-in-out infinite; }
   @keyframes f7alert { 0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); } 50% { box-shadow: 0 0 16px 4px rgba(245, 158, 11, 0.7); } }
   .f7-reveal { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; pointer-events: none; z-index: 45; background: rgba(0, 0, 0, 0.3); transition: background 0.3s ease; }
-  .f7-card.huge { font-size: clamp(26px, 6vh, 40px); }
+  .f7-card.huge { font-size: clamp(52px, min(12vh, 20vw), 80px); }
   .f7-card.pop { animation: f7pop 0.45s cubic-bezier(0.2, 1.3, 0.4, 1); }
   @keyframes f7pop { 0% { transform: scale(0.3) rotate(-14deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
-  .f7-reveal-cap { background: rgba(20, 20, 28, 0.85); color: #fff; padding: 8px 18px; border-radius: 20px; font-weight: 700; font-size: 0.95rem; transition: opacity 0.3s ease; max-width: 86vw; text-align: center; }
+  .f7-reveal-cap { background: rgba(20, 20, 28, 0.85); color: #fff; padding: 8px 18px; border-radius: 20px; font-weight: 700; font-size: 0.95rem; transition: opacity 0.3s ease; max-width: 86vw; text-align: center; font-size: 1.1rem; }
   .f7-fx { position: fixed; inset: 0; pointer-events: none; z-index: 46; }
   .f7-ghost { position: absolute; animation: f7dissolve 0.95s ease-out forwards; }
   .f7-ghost::after { content: ""; position: absolute; inset: -8px; background: radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.95) 0 2px, transparent 3px), radial-gradient(circle at 72% 38%, rgba(255, 255, 255, 0.9) 0 2px, transparent 3px), radial-gradient(circle at 44% 72%, rgba(255, 255, 255, 0.95) 0 2px, transparent 3px), radial-gradient(circle at 82% 84%, rgba(255, 255, 255, 0.85) 0 2px, transparent 3px), radial-gradient(circle at 16% 80%, rgba(255, 255, 255, 0.9) 0 2px, transparent 3px); animation: f7sparkle 0.95s ease-out forwards; }
@@ -2379,8 +2379,11 @@
         txt = nm + " " + card.v + " çekti";
       }
     } else if (card.t === "second") {
-      if (f7HasSecond(p)) { txt = nm + " ikinci bir İkinci Şans çekti, atıldı"; note = "Zaten İkinci Şansın var — atıldı"; }
-      else { p.actions.push({ id: card.id, t: "second" }); outcome = "act"; txt = nm + " İkinci Şans çekti"; }
+      p.actions.push({ id: card.id, t: "second" });
+      outcome = "act";
+      var have = p.actions.filter(function (a) { return a.t === "second"; }).length;
+      txt = nm + " İkinci Şans çekti" + (have > 1 ? " (" + have + " adet oldu)" : "");
+      if (have > 1) note = have + " İkinci Şansın oldu";
     } else if (card.t === "double") {
       if (p.doubled) { txt = nm + " ikinci bir İkiye Katla çekti, atıldı"; note = "İkiye Katla zaten aktif — atıldı"; }
       else { p.doubled = true; p.actions.push({ id: card.id, t: "double" }); outcome = "act"; txt = nm + " İkiye Katla çekti — artık durmak yok, 7 kart şart!"; }
