@@ -376,6 +376,30 @@
   @keyframes f7sparkle { 0% { opacity: 0; transform: scale(0.8); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.6) translateY(-26px); } }
   .f7-tip { position: fixed; z-index: 60; max-width: 250px; background: rgba(20, 20, 28, 0.82); color: #fff; backdrop-filter: blur(4px); border-radius: 10px; padding: 8px 12px; font-size: 0.78rem; line-height: 1.35; pointer-events: none; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); display: flex; flex-direction: column; gap: 3px; }
   .f7-tip b { font-size: 0.85rem; }
+  .nm-action { position: relative; }
+  .nm-timer { text-align: center; margin-bottom: 8px; }
+  .nm-time { font-family: "IBM Plex Mono", monospace; font-size: 2.6rem; font-weight: 700; line-height: 1; }
+  .nm-time.warn { color: var(--danger); animation: pulse 0.8s ease-in-out infinite; }
+  .nm-bar { height: 8px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; margin: 8px auto 0; max-width: 360px; }
+  .nm-bar div { height: 100%; background: var(--focus); transition: width 0.1s linear; }
+  .nm-bar.warn div { background: var(--danger); }
+  .nm-prompt { text-align: center; margin: 8px 0 6px; }
+  .nm-first { font-weight: 600; color: var(--ink-soft); }
+  .nm-lastname { font-size: 1.35rem; font-weight: 700; overflow-wrap: anywhere; }
+  .nm-need { margin-top: 4px; font-size: 0.9rem; color: var(--ink-soft); }
+  .nm-need b { font-family: "Caveat", cursive; font-size: 1.9rem; color: var(--margin); }
+  .nm-red { color: #A50E24; font-weight: 800; font-size: 1.12em; }
+  .nm-prompt .nm-red { color: var(--margin); font-size: 1.15em; }
+  .nm-notes .bk-note .q { font-size: 0.9rem; margin-bottom: 0; }
+  .nm-err { color: var(--danger); font-size: 0.8rem; min-height: 1.2em; text-align: center; margin-top: 6px; }
+  .nm-jokers { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+  .nm-joker { font-family: inherit; font-weight: 600; font-size: 0.82rem; padding: 8px 14px; border-radius: 20px; border: 1px solid var(--rule-strong); background: transparent; color: var(--ink); cursor: pointer; }
+  .nm-joker:disabled { opacity: 0.45; cursor: not-allowed; }
+  .nm-joker:not(:disabled):hover { border-color: var(--focus); }
+  .bk-chip.ready { color: var(--accent-green); }
+  .nm-notice { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 5; }
+  .nm-notice-text { background: rgba(20, 20, 28, 0.88); color: #fff; padding: 10px 20px; border-radius: 20px; font-weight: 700; text-align: center; animation: nmfade 2.4s ease-out forwards; }
+  @keyframes nmfade { 0% { opacity: 0; transform: scale(0.9); } 12% { opacity: 1; transform: scale(1); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
 </style>
 </head>
 <body>
@@ -628,6 +652,42 @@
     <div class="f7-tip hidden" id="f7Tip"></div>
   </section>
 
+  <section id="screen-nm-play" class="hidden">
+    <div class="bk-board">
+      <div class="bk-head" id="nmHeadMe"></div>
+      <div class="bk-score" id="nmScore"></div>
+      <div class="bk-head" id="nmHeadOpp"></div>
+      <div class="card bk-action nm-action">
+        <div class="nm-notice" id="nmNotice"></div>
+        <div class="nm-timer hidden" id="nmTimerWrap">
+          <div class="nm-time" id="nmTime">15</div>
+          <div class="nm-bar" id="nmBar"><div id="nmBarFill"></div></div>
+        </div>
+        <div class="nm-prompt" id="nmPrompt"></div>
+        <div class="bk-status" id="nmStatus"></div>
+        <div id="nmInputBox" class="hidden">
+          <div class="bk-input-row">
+            <input type="text" id="nmInput" maxlength="60" autocomplete="off" placeholder="Bir ünlü ismi yaz…">
+            <button class="btn btn-primary" id="nmSend" type="button">Gönder</button>
+          </div>
+          <div class="nm-err" id="nmErr"></div>
+        </div>
+        <div class="nm-jokers hidden" id="nmJokers">
+          <button class="nm-joker" id="nmTimeBtn" type="button">⏱ Ek süre (+10 sn)</button>
+          <button class="nm-joker" id="nmPassBtn" type="button">↪ Karşıdaki cevaplasın</button>
+        </div>
+        <div id="nmResultBox" class="hidden">
+          <div class="result-banner" id="nmResultBanner"></div>
+          <div class="bk-reason" id="nmReason"></div>
+          <button class="btn btn-primary finish-btn" id="nmNextBtn" type="button">Sonraki El</button>
+        </div>
+      </div>
+      <div class="bk-notes nm-notes" id="nmNotesMe"></div>
+      <div></div>
+      <div class="bk-notes nm-notes" id="nmNotesOpp"></div>
+    </div>
+  </section>
+
   <section id="screen-gameover" class="hidden">
     <div class="card" style="text-align:center;">
       <div class="round-tag" id="gameoverTitle">Oyun Bitti</div>
@@ -684,7 +744,8 @@
     { id: "omb", title: "O mu bu mu?", desc: "", icon: "🆚" },
     { id: "bk", title: "Ben kimim?", desc: "", icon: "🕵️" },
     { id: "uk", title: "Kart Oyunu", desc: "", icon: "🃏" },
-    { id: "f7", title: "Fit 7", desc: "", icon: "🎴" }
+    { id: "f7", title: "Fit 7", desc: "", icon: "🎴" },
+    { id: "nm", title: "Ünlü Zinciri", desc: "", icon: "⛓️" }
   ];
 
   // Fit 7 kart görselleri: Fit7/cards/ içine yükle. Dosya adları: n-1 ... n-12, second, freeze, swap, burn, double, x2, plus4, plus8, plus10, back
@@ -768,9 +829,9 @@
     });
   })();
 
-  var IN_GAME_SCREENS = ["ihb-round", "ihb-reveal", "xox-play", "rps-play", "omb-play", "bk-setup", "bk-play", "uk-play", "f7-play"];
+  var IN_GAME_SCREENS = ["ihb-round", "ihb-reveal", "xox-play", "rps-play", "omb-play", "bk-setup", "bk-play", "uk-play", "f7-play", "nm-play"];
   function closeGamePanel() { $("gmPanel").classList.remove("open"); hide("gmScrim"); }
-  var SCREENS = ["home", "hub", "ihb-round", "ihb-reveal", "xox-play", "rps-play", "omb-cats", "omb-play", "bk-setup", "bk-play", "uk-play", "f7-play", "gameover"];
+  var SCREENS = ["home", "hub", "ihb-round", "ihb-reveal", "xox-play", "rps-play", "omb-cats", "omb-play", "bk-setup", "bk-play", "uk-play", "f7-play", "nm-play", "gameover"];
   function goScreen(name) {
     SCREENS.forEach(function (s) { if (s === name) show("screen-" + s); else hide("screen-" + s); });
     document.body.classList.toggle("home-mode", name === "home");
@@ -904,6 +965,7 @@
   }
 
   function broadcastState() {
+    if (state && state.activeGame === "nm" && role === "host") nmStamp();
     if (conn && conn.open) {
       if (state && state.activeGame === "uk" && role === "host") conn.send({ type: "hand", hand: ukHands.guest || [] });
       conn.send({ type: "state", state: state });
@@ -978,6 +1040,11 @@
     if (type === "f7Burn") { f7Burn(payload, actorPid); return; }
     if (type === "f7Next") { f7Next(); return; }
     if (type === "f7Finish") { f7Finish(); return; }
+
+    if (type === "nmSubmit") { nmSubmit(payload, actorPid); return; }
+    if (type === "nmTimeJoker") { nmTimeJoker(actorPid); return; }
+    if (type === "nmPassJoker") { nmPassJoker(actorPid); return; }
+    if (type === "nmNext") { nmNext(); return; }
   }
 
   function doEnterGame(gameId) {
@@ -1006,6 +1073,14 @@
       clearOmbTimeout();
       state.games.omb = { phase: "category" };
       state.activeGame = "omb";
+      broadcastState();
+      return;
+    }
+    if (gameId === "nm") {
+      var ng = { sid: Date.now(), scores: { host: 0, guest: 0 }, roundsPlayed: 0, round: 0, starter: Math.random() < 0.5 ? "host" : "guest" };
+      nmNewRound(ng);
+      state.games.nm = ng;
+      state.activeGame = "nm";
       broadcastState();
       return;
     }
@@ -2828,6 +2903,259 @@
     });
   })();
 
+  // ================= NM MODULE (Ünlü Zinciri) =================
+  var NM_TIME_MS = 15000;
+  var NM_EXTRA_MS = 10000;
+  var NM_COOLDOWN = 5;
+  var nmTimer = null, nmDeadline = 0;
+
+  function nmClearTimer() { if (nmTimer) { clearTimeout(nmTimer); nmTimer = null; } }
+  function nmLow(ch) { return ch.toLocaleLowerCase("tr-TR"); }
+  function nmLetterList(text) {
+    var out = [];
+    Array.from(String(text || "")).forEach(function (ch, i) { if (/\p{L}/u.test(ch)) out.push({ ch: ch, i: i }); });
+    return out;
+  }
+  function nmFirstInfo(text) { var L = nmLetterList(text); return L.length ? L[0] : null; }
+  function nmLastInfo(text) {
+    var L = nmLetterList(text);
+    for (var i = L.length - 1; i >= 0; i--) if (nmLow(L[i].ch) !== "ğ") return L[i];
+    return null;
+  }
+  function nmHighlightHtml(text) {
+    var f = nmFirstInfo(text), l = nmLastInfo(text), out = "";
+    Array.from(String(text || "")).forEach(function (ch, i) {
+      var h = (f && f.i === i) || (l && l.i === i);
+      out += h ? '<span class="nm-red">' + esc(ch) + "</span>" : esc(ch);
+    });
+    return out;
+  }
+
+  function nmNewRound(g) {
+    g.round = (g.round || 0) + 1;
+    g.phase = "playing";
+    g.turn = g.starter;
+    g.need = null;
+    g.needUp = "";
+    g.last = null;
+    g.names = { host: [], guest: [] };
+    g.answers = 0;
+    g.jokers = { host: { time: 0, pass: 0 }, guest: { time: 0, pass: 0 } };
+    g.timerOn = false;
+    g.tmrTotal = 0;
+    g.notice = { seq: 0, text: "" };
+    g.lastColor = -1;
+    g.result = null;
+    g.log = "";
+    nmClearTimer();
+  }
+
+  function nmStamp() {
+    var g = state.games.nm;
+    if (!g) return;
+    var left = g.timerOn ? Math.max(0, nmDeadline - Date.now()) : 0;
+    g.tmr = { ms: left, total: g.tmrTotal || 0, stamp: ((g.tmr && g.tmr.stamp) || 0) + 1 };
+  }
+  function nmNotice(g, text) { g.notice = { seq: ((g.notice && g.notice.seq) || 0) + 1, text: text }; }
+  function nmArm(g, ms) {
+    nmClearTimer();
+    nmDeadline = Date.now() + ms;
+    g.timerOn = true;
+    g.tmrTotal = ms;
+    nmTimer = setTimeout(nmExpire, ms + 40);
+  }
+
+  function nmExpire() {
+    nmTimer = null;
+    var g = state && state.games && state.games.nm;
+    if (!g || g.phase !== "playing" || !g.timerOn) return;
+    var pid = g.turn;
+    if (g.jokers[pid].time === 0) {
+      g.jokers[pid].time = NM_COOLDOWN;
+      nmNotice(g, "⏱ Joker oynandı — " + bkName(pid) + " için +10 sn");
+      g.log = bkName(pid) + " için süre jokeri otomatik oynandı";
+      nmArm(g, NM_EXTRA_MS);
+      broadcastState();
+      return;
+    }
+    var winner = otherPid(pid);
+    nmClearTimer();
+    g.timerOn = false;
+    g.phase = "roundover";
+    g.scores[winner] = (g.scores[winner] || 0) + 1;
+    g.roundsPlayed = (g.roundsPlayed || 0) + 1;
+    g.result = { winner: winner, loser: pid, reason: "time" };
+    g.log = bkName(pid) + " süresi bitti";
+    broadcastState();
+  }
+
+  function nmSubmit(payload, actor) {
+    var g = state.games.nm;
+    if (!g || g.phase !== "playing" || g.turn !== actor) return;
+    var text = String(payload.text || "").replace(/\s+/g, " ").trim().slice(0, 60);
+    var f = nmFirstInfo(text), l = nmLastInfo(text);
+    if (!f || !l) return;
+    if (g.need !== null && nmLow(f.ch) !== g.need) return;
+    g.names[actor].push({ text: text, c: bkPickColor(g) });
+    g.last = { text: text, pid: actor };
+    g.need = nmLow(l.ch);
+    g.needUp = l.ch.toLocaleUpperCase("tr-TR");
+    g.answers = (g.answers || 0) + 1;
+    ["host", "guest"].forEach(function (pid) {
+      ["time", "pass"].forEach(function (k) { if (g.jokers[pid][k] > 0) g.jokers[pid][k]--; });
+    });
+    g.turn = otherPid(actor);
+    g.log = bkName(actor) + " yazdı";
+    nmArm(g, NM_TIME_MS);
+    broadcastState();
+  }
+
+  function nmTimeJoker(actor) {
+    var g = state.games.nm;
+    if (!g || g.phase !== "playing" || g.turn !== actor || !g.timerOn) return;
+    if (g.jokers[actor].time !== 0) return;
+    g.jokers[actor].time = NM_COOLDOWN;
+    var left = Math.max(0, nmDeadline - Date.now());
+    nmNotice(g, "⏱ Joker oynandı — " + bkName(actor) + " için +10 sn");
+    g.log = bkName(actor) + " süre jokerini oynadı";
+    nmArm(g, left + NM_EXTRA_MS);
+    broadcastState();
+  }
+
+  function nmPassJoker(actor) {
+    var g = state.games.nm;
+    if (!g || g.phase !== "playing" || g.turn !== actor || !g.timerOn) return;
+    if (g.jokers[actor].pass !== 0) return;
+    g.jokers[actor].pass = NM_COOLDOWN;
+    g.turn = otherPid(actor);
+    nmNotice(g, "↪ Joker oynandı — sıra karşıya geçti");
+    g.log = bkName(actor) + " “karşıdaki cevaplasın” jokerini oynadı";
+    nmArm(g, NM_TIME_MS);
+    broadcastState();
+  }
+
+  function nmNext() {
+    var g = state.games.nm;
+    if (!g || g.phase !== "roundover") return;
+    g.starter = otherPid(g.starter);
+    nmNewRound(g);
+    broadcastState();
+  }
+
+  // ---- NM client ----
+  var nmSeenKey = null, nmSeenStamp = -1, nmAnchor = { at: 0, ms: 0, total: 0 }, nmSeenNotice = 0, nmTickInterval = null;
+
+  function nmJokerLabel(v) { return v === 0 ? "hazır" : v + " tur"; }
+  function nmHeadHtml(g, pid) {
+    var j = g.jokers[pid];
+    return '<div class="nm">' + esc(bkName(pid)) + "</div>" +
+      '<div class="bk-chip ' + (j.time === 0 ? "ready" : "dim") + '">⏱ Ek süre: ' + nmJokerLabel(j.time) + "</div>" +
+      '<div class="bk-chip ' + (j.pass === 0 ? "ready" : "dim") + '">↪ Karşıdaki cevaplasın: ' + nmJokerLabel(j.pass) + "</div>";
+  }
+  function nmNotesHtml(list) {
+    if (!list.length) return '<div class="bk-empty">Henüz isim yok</div>';
+    var rots = [-1.4, 1, -0.6, 1.6];
+    return list.map(function (n, i) { return { n: n, i: i }; }).reverse().map(function (o) {
+      return '<div class="bk-note c' + o.n.c + '" style="--rot:' + rots[o.i % 4] + 'deg"><div class="q nm-nameq">' + nmHighlightHtml(o.n.text) + "</div></div>";
+    }).join("");
+  }
+
+  function nmTick() {
+    var g = state && state.games && state.games.nm;
+    if (!g || state.activeGame !== "nm") { clearInterval(nmTickInterval); nmTickInterval = null; return; }
+    var el = $("nmTime"), fill = $("nmBarFill"), bar = $("nmBar");
+    if (g.phase !== "playing") { el.textContent = ""; fill.style.width = "0%"; return; }
+    if (!g.timerOn) { el.textContent = "—"; fill.style.width = "100%"; bar.classList.remove("warn"); el.classList.remove("warn"); return; }
+    var left = Math.max(0, nmAnchor.ms - (Date.now() - nmAnchor.at));
+    el.textContent = Math.ceil(left / 1000);
+    fill.style.width = Math.min(100, (left / (nmAnchor.total || NM_TIME_MS)) * 100) + "%";
+    var warn = left <= 5000;
+    el.classList.toggle("warn", warn);
+    bar.classList.toggle("warn", warn);
+  }
+
+  function renderNm() {
+    goScreen("nm-play");
+    var g = state.games.nm;
+    var me = myPid, opp = otherPid(myPid);
+    var key = g.sid + ":" + g.round;
+    if (nmSeenKey !== key) {
+      nmSeenKey = key;
+      nmSeenStamp = -1;
+      nmSeenNotice = (g.notice && g.notice.seq) || 0;
+      $("nmInput").value = "";
+      $("nmErr").textContent = "";
+    }
+    if (g.tmr && g.tmr.stamp !== nmSeenStamp) {
+      nmSeenStamp = g.tmr.stamp;
+      nmAnchor = { at: Date.now(), ms: g.tmr.ms, total: g.tmr.total };
+    }
+    var playing = g.phase === "playing";
+    var myTurn = playing && g.turn === me;
+
+    $("nmHeadMe").className = "bk-head" + (myTurn ? " turn" : "");
+    $("nmHeadOpp").className = "bk-head" + (playing && g.turn === opp ? " turn" : "");
+    $("nmHeadMe").innerHTML = nmHeadHtml(g, me);
+    $("nmHeadOpp").innerHTML = nmHeadHtml(g, opp);
+    $("nmScore").innerHTML = '<div class="t">Skor</div><div class="v">' + ((g.scores && g.scores[me]) || 0) + " : " + ((g.scores && g.scores[opp]) || 0) + '</div><div class="d">' + (g.answers || 0) + " isim</div>";
+    $("nmNotesMe").innerHTML = nmNotesHtml(g.names[me] || []);
+    $("nmNotesOpp").innerHTML = nmNotesHtml(g.names[opp] || []);
+
+    var prompt = "";
+    if (g.need === null) prompt = '<div class="nm-first">' + (myTurn ? "İlk ismi sen yaz — herhangi bir ünlü isim" : esc(bkName(g.turn)) + " ilk ismi yazıyor…") + "</div>";
+    else prompt = '<div class="nm-lastname">' + nmHighlightHtml(g.last.text) + '</div><div class="nm-need">Şimdi şu harfle başla: <b>' + esc(g.needUp) + "</b></div>";
+    $("nmPrompt").innerHTML = prompt;
+
+    var status = "";
+    if (playing) status = myTurn ? (g.need === null ? "Sıra sende" : "Sıra sende — isim yaz ya da joker kullan") : bkName(g.turn) + " düşünüyor…";
+    $("nmStatus").textContent = status;
+    $("nmInputBox").classList.toggle("hidden", !myTurn);
+    var jOn = playing && g.need !== null;
+    $("nmJokers").classList.toggle("hidden", !jOn);
+    if (jOn) {
+      var mj = g.jokers[me];
+      $("nmTimeBtn").disabled = !(myTurn && mj.time === 0);
+      $("nmPassBtn").disabled = !(myTurn && mj.pass === 0);
+      $("nmTimeBtn").textContent = "⏱ Ek süre (+10 sn)" + (mj.time > 0 ? " · " + mj.time + " tur" : "");
+      $("nmPassBtn").textContent = "↪ Karşıdaki cevaplasın" + (mj.pass > 0 ? " · " + mj.pass + " tur" : "");
+    }
+    $("nmTimerWrap").classList.toggle("hidden", !playing);
+
+    var rb = g.phase === "roundover";
+    $("nmResultBox").classList.toggle("hidden", !rb);
+    if (rb) {
+      var r = g.result;
+      $("nmResultBanner").textContent = r.winner === me ? "🏆 Kazandın!" : "Kaybettin.";
+      $("nmReason").textContent = bkName(r.loser) + " süresi bitti ve joker kalmadı · zincirde " + (g.answers || 0) + " isim vardı";
+    }
+
+    if (g.notice && g.notice.seq > nmSeenNotice) {
+      nmSeenNotice = g.notice.seq;
+      $("nmNotice").innerHTML = '<div class="nm-notice-text">' + esc(g.notice.text) + "</div>";
+    }
+    if (!nmTickInterval) nmTickInterval = setInterval(nmTick, 100);
+    nmTick();
+  }
+
+  function nmDoSubmit() {
+    var g = state && state.games.nm;
+    if (!g || g.phase !== "playing" || g.turn !== myPid) return;
+    var t = $("nmInput").value.replace(/\s+/g, " ").trim();
+    if (!t) return;
+    var f = nmFirstInfo(t);
+    if (!f) { $("nmErr").textContent = "İsim en az bir harf içermeli"; return; }
+    if (g.need !== null && nmLow(f.ch) !== g.need) { $("nmErr").textContent = "İsim “" + g.needUp + "” harfiyle başlamalı"; return; }
+    $("nmErr").textContent = "";
+    sendAction("nmSubmit", { text: t });
+    $("nmInput").value = "";
+  }
+  $("nmSend").addEventListener("click", nmDoSubmit);
+  $("nmInput").addEventListener("keydown", function (e) { if (e.key === "Enter") nmDoSubmit(); });
+  $("nmInput").addEventListener("input", function () { $("nmErr").textContent = ""; });
+  $("nmTimeBtn").addEventListener("click", function () { sendAction("nmTimeJoker", {}); });
+  $("nmPassBtn").addEventListener("click", function () { sendAction("nmPassJoker", {}); });
+  $("nmNextBtn").addEventListener("click", function () { sendAction("nmNext", {}); });
+
   // ================= HUB =================
   function renderHub(code) {
     goScreen("hub");
@@ -2867,7 +3195,7 @@
   $("leaveBtnHub").addEventListener("click", leaveRoom);
 
   // ================= GAME OVER (generic) =================
-  var GAME_TITLES = { ihb: "\u0130sim, \u015eehir, Hayvan, Bitki", xox: "XOX", rps: "Ta\u015f, Ka\u011f\u0131t, Makas", omb: "O mu bu mu?", bk: "Ben kimim?", uk: "Kart Oyunu", f7: "Fit 7" };
+  var GAME_TITLES = { ihb: "\u0130sim, \u015eehir, Hayvan, Bitki", xox: "XOX", rps: "Ta\u015f, Ka\u011f\u0131t, Makas", omb: "O mu bu mu?", bk: "Ben kimim?", uk: "Kart Oyunu", f7: "Fit 7", nm: "Ünlü Zinciri" };
   function renderGameOver() {
     goScreen("gameover");
     if (uiTimerInterval) { clearInterval(uiTimerInterval); uiTimerInterval = null; }
@@ -2938,6 +3266,9 @@
     } else if (state.activeGame === "f7") {
       if (g.phase === "gameover") renderGameOver();
       else renderF7();
+    } else if (state.activeGame === "nm") {
+      if (g.phase === "gameover") renderGameOver();
+      else renderNm();
     } else if (state.activeGame === "bk") {
       if (g.phase === "setup") renderBkSetup();
       else if (g.phase === "gameover") renderGameOver();
@@ -2968,7 +3299,7 @@
     if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
     clearOmbTimeout();
     bkMyChar = ""; bkSetupKey = null; bkMode = "ask"; bkRevealSentKey = null;
-    ukHands = { host: [], guest: [] }; ukDeck = []; ukDiscard = []; ukGuestHand = []; ukPickId = null; f7Deck = []; f7SelOwn = null;
+    ukHands = { host: [], guest: [] }; ukDeck = []; ukDiscard = []; ukGuestHand = []; ukPickId = null; f7Deck = []; f7SelOwn = null; nmClearTimer(); nmSeenKey = null;
     state = null; role = null; myPid = null; myFinished = false; localAnswers = {};
     hostRpsSecrets = {}; myRpsPicked = null; currentGameoverGame = null; currentRoomCode = null;
     localStorage.removeItem("mca_room");
